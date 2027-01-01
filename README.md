@@ -13,7 +13,7 @@ For your own analytics · flatpak WeChat 4.1.x on Linux · written in Go
 
 **English** · [简体中文](README.zh-CN.md)
 
-[Usage](#usage) · [Status](#status) · [Privacy](#privacy-and-safety-notes) · [Spec](docs/SPEC.md) · [Format notes](docs/FORMAT.md)
+[Install](#install) · [Usage](#usage) · [Status](#status) · [Privacy](#privacy-and-safety-notes) · [Spec](docs/SPEC.md) · [Format notes](docs/FORMAT.md)
 
 </div>
 
@@ -35,12 +35,37 @@ For your own analytics · flatpak WeChat 4.1.x on Linux · written in Go
 > exports contain private conversations, including other people's messages: keep them secure and
 > do not publish or share them.
 
+## Install
+
+Requires x86-64 Linux and the flatpak version of WeChat.
+
+**Homebrew**:
+
+```sh
+brew install arldka/tap/wxexport
+```
+
+**Go** (1.27.3 or later):
+
+```sh
+go install github.com/arldka/wxexport/cmd/wxexport@latest
+```
+
+**From source**:
+
+```sh
+git clone https://github.com/arldka/wxexport.git
+cd wxexport
+make build    # produces bin/wxexport
+```
+
 Exports 1:1 WeChat message and call history to JSON, CSV, and SQLite. See `docs/SPEC.md` for the
 full specification and `docs/FORMAT.md` for findings from calibrating against a real account.
 
 ## Status
 
-Early, experimental, and tested against a single setup (WeChat 4.1.13.26, flatpak, x86-64 Linux).
+Early, experimental, and tested against a single setup (flatpak WeChat, x86-64 Linux). Developed
+against WeChat 4.1.13.26; `key capture` also works on 4.1.13.29.
 Implemented: key capture, database decryption, contact listing, message decoding, export to all
 three formats, and a basic TUI. Expect rough edges, and expect it to stop working on other WeChat
 versions.
@@ -71,16 +96,14 @@ can read your chats, so never commit, upload or share it (it is in `.gitignore`)
 ## Usage
 
 ```sh
-go build -o bin/wxexport ./cmd/wxexport
+wxexport doctor                       # check the environment
+wxexport key capture                   # one-time: capture the database key
+wxexport key check                     # re-validate the cached key
+wxexport contacts                      # list 1:1 contacts
+wxexport contacts --search Alice
+wxexport debug types --contact Alice   # (type,sub) histogram, for calibration
 
-./bin/wxexport doctor                       # check the environment
-./bin/wxexport key capture                   # one-time: capture the database key
-./bin/wxexport key check                     # re-validate the cached key
-./bin/wxexport contacts                      # list 1:1 contacts
-./bin/wxexport contacts --search Alice
-./bin/wxexport debug types --contact Alice   # (type,sub) histogram, for calibration
-
-./bin/wxexport export --contact Alice \
+wxexport export --contact Alice \
     --format json,csv,sqlite --out ./export \
     --from 2024-01-01 --to 2024-12-31 \
     --tz Europe/Paris

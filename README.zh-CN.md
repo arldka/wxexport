@@ -13,7 +13,7 @@
 
 [English](README.md) · **简体中文**
 
-[使用方法](#使用方法) · [状态](#状态) · [隐私与安全](#隐私与安全说明) · [规范](docs/SPEC.md) · [格式说明](docs/FORMAT.md)
+[安装](#安装) · [使用方法](#使用方法) · [状态](#状态) · [隐私与安全](#隐私与安全说明) · [规范](docs/SPEC.md) · [格式说明](docs/FORMAT.md)
 
 </div>
 
@@ -32,12 +32,37 @@
 > 隐私与数据保护法律)，并可能违反微信的服务条款。导出的内容包含私人对话(包括他人的消息)：
 > 请妥善保管，切勿公开或分享。
 
+## 安装
+
+需要 x86-64 Linux 以及 flatpak 版微信。
+
+**Homebrew**：
+
+```sh
+brew install arldka/tap/wxexport
+```
+
+**Go**(1.27.3 或更高版本)：
+
+```sh
+go install github.com/arldka/wxexport/cmd/wxexport@latest
+```
+
+**从源码构建**：
+
+```sh
+git clone https://github.com/arldka/wxexport.git
+cd wxexport
+make build    # 生成 bin/wxexport
+```
+
 将微信 1:1 单聊消息和通话记录导出为 JSON，CSV 和 SQLite。完整规范见 `docs/SPEC.md`,
 基于真实账号校准的发现见 `docs/FORMAT.md`。
 
 ## 状态
 
-早期，实验性，仅在单一环境下测试过(微信 4.1.13.26，flatpak，x86-64 Linux)。
+早期，实验性，仅在单一环境下测试过(flatpak 版微信，x86-64 Linux)。开发时基于微信 4.1.13.26；
+`key capture` 在 4.1.13.29 上同样可用。
 已实现：密钥获取，数据库解密，联系人列表，消息解码，导出为三种格式，以及基础 TUI。
 可能存在各种不完善之处，在其他微信版本上很可能无法使用。
 
@@ -62,16 +87,14 @@
 ## 使用方法
 
 ```sh
-go build -o bin/wxexport ./cmd/wxexport
+wxexport doctor                       # 检查运行环境
+wxexport key capture                   # 一次性操作:获取数据库密钥
+wxexport key check                     # 重新验证已缓存的密钥
+wxexport contacts                      # 列出 1:1 联系人
+wxexport contacts --search Alice
+wxexport debug types --contact Alice   # (type,sub) 直方图,用于校准
 
-./bin/wxexport doctor                       # 检查运行环境
-./bin/wxexport key capture                   # 一次性操作:获取数据库密钥
-./bin/wxexport key check                     # 重新验证已缓存的密钥
-./bin/wxexport contacts                      # 列出 1:1 联系人
-./bin/wxexport contacts --search Alice
-./bin/wxexport debug types --contact Alice   # (type,sub) 直方图,用于校准
-
-./bin/wxexport export --contact Alice \
+wxexport export --contact Alice \
     --format json,csv,sqlite --out ./export \
     --from 2024-01-01 --to 2024-12-31 \
     --tz Europe/Paris
