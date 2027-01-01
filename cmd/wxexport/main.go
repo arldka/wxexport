@@ -20,6 +20,7 @@ const usage = `wxexport - export WeChat 4.x (flatpak) 1:1 chat and call history
 Proof of concept, use at your own risk. Use only on your own account and data.
 
 Usage:
+  wxexport version
   wxexport doctor
   wxexport key capture|set|check|forget
   wxexport contacts [--search S] [--json]
@@ -127,6 +128,9 @@ func run(ctx context.Context, args []string) int {
 	}
 	var err error
 	switch rest[0] {
+	case "version":
+		fmt.Println("wxexport", buildVersion())
+		return 0
 	case "doctor":
 		err = cmdDoctor(ctx, g)
 	case "key":
